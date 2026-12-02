@@ -4,7 +4,7 @@ using System;
 [CreateAssetMenu(fileName = "Data", menuName = "ScriptableObjects/ComputerTimeSource", order = 1)]
 public class ComputerTimeSource : TimeSource
 {
-    public override (float minutes, float hours) GetTime(float elapsedTime)
+    public override (float minutes, float hours) GetTime()
     {
         DateTime now = DateTime.Now;
 

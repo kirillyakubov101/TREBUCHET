@@ -16,6 +16,8 @@ namespace WallClock.Core
         [SerializeField] private Unity.Cinemachine.CinemachineTargetGroup m_cinemachineTarget;
 
         private Vector3 m_StartPosition = Vector3.zero;
+        private static int s_clockIndex = 1;
+        private const string c_clockNamePrefix = "Clock ";
         private const float c_TargetGroupRadius = 10f;
 
         private DebugCatcher m_debugCatcher;
@@ -36,7 +38,6 @@ namespace WallClock.Core
         private void Start()
         {
             CreateClocks();
-            m_debugCatcher.enabled = true; //enable the debug catcher to sub to the Clock event
         }
 
         private void CreateClocks()
@@ -50,6 +51,8 @@ namespace WallClock.Core
         public void CreateAdditionalClock()
         {
             Clock instance = Instantiate(m_ClockPrefab, m_StartPosition, Quaternion.identity);
+            string nameToAssign = c_clockNamePrefix + s_clockIndex++;
+            instance.SetName(nameToAssign);
             instance.InitTimeSource(timeSource: m_timeSource);
             m_cinemachineTarget.AddMember(instance.transform, 1f, c_TargetGroupRadius);
             m_StartPosition.x += m_offsetX;

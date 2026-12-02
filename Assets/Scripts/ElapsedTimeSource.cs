@@ -7,14 +7,14 @@ public class ElapsedTimeSource : TimeSource
     [SerializeField] private float m_multiplier = 1f;
 
 
-    public override (float minutes, float hours) GetTime(float elapsedTime)
+    public override (float minutes, float hours) GetTime()
     {
        
-        float test = Time.time * m_multiplier;
-        m_seconds = test % 60f;
-        m_minutes = (test / 60f) % 60f;
-        m_hours = (test / 3600f) % 12f;
+        float ElapsedTimeSource = Time.time * m_multiplier;
+        float seconds = ElapsedTimeSource % 60f;
+        float minutes = (ElapsedTimeSource / 60f) % 60f;
+        float hours = (ElapsedTimeSource / 3600f) % 12f;
 
-        return (minutes: m_minutes, hours: m_hours);
+        return (minutes: minutes, hours: hours);
     }
 }

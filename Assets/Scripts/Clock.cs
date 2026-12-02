@@ -6,7 +6,7 @@ namespace WallClock.Core
 {
     public class Clock : MonoBehaviour
     {
-        [Header("Heads")]
+        [Header("Hands")]
         [SerializeField] private GameObject m_MinutesHand;
         [SerializeField] private GameObject m_HoursHand;
 
@@ -19,9 +19,6 @@ namespace WallClock.Core
 
 
         public UnityEvent<string> OnMinutePassHour = new UnityEvent<string>();
-        public static int s_clockIndex = 1;
-
-        private const string c_clockPrefixName = "Clock ";
 
         private string m_clockName = "";
         //the way to get the time source
@@ -35,8 +32,6 @@ namespace WallClock.Core
 
         private float m_minutes;
         private float m_hours;
-        private float m_elapsedTime;
-        DateTime now = DateTime.Now;
         private bool m_clockReady = false;
         private bool m_isOverlappingHands = false;
 
@@ -44,8 +39,7 @@ namespace WallClock.Core
         {
             // update minutes
             if (!m_clockReady) { return; }
-            m_elapsedTime += Time.deltaTime;
-            (m_minutes, m_hours) = m_currentTimeSource.GetTime(m_elapsedTime);
+            (m_minutes, m_hours) = m_currentTimeSource.GetTime();
             m_MinutesHand.transform.localRotation = Quaternion.Euler(0f, m_minutes * c_degreesPerMinute, 0f);
             m_HoursHand.transform.localRotation = Quaternion.Euler(0f, m_hours * c_degreesPerHour, 0f);
             MinPassHour();
@@ -53,16 +47,15 @@ namespace WallClock.Core
 
         public void InitTimeSource(TimeSource timeSource)
         {
-            SetName();
             m_currentTimeSource = timeSource;
             InitClock();
             ActivateRandomModelsSet();
         }
 
-        public void SetName()
+        public void SetName(string name)
         {
-            m_clockName =  c_clockPrefixName + s_clockIndex++;
-            gameObject.name = m_clockName;
+            m_clockName = name;
+            gameObject.name = name;
         }
 
         public string GetName()
@@ -72,22 +65,16 @@ namespace WallClock.Core
 
         private void InitClock()
         {
-            InitTimeValues();
             m_MinutesHand.transform.localRotation = Quaternion.Euler(0f, m_minutes * c_degreesPerMinute, 0f);
             m_HoursHand.transform.localRotation = Quaternion.Euler(0f, m_hours * c_degreesPerHour, 0f);
-            m_elapsedTime = now.Hour * 3600f + now.Minute * 60f + now.Second + now.Millisecond / 1000f;
             m_clockReady = true;
-        }
-        private void InitTimeValues()
-        {
-            m_minutes = m_currentTimeSource.Minutes;
-            m_hours = m_currentTimeSource.Hours;
         }
 
         //Exercise 4 addition
         private void ActivateRandomModelsSet()
         {
-            int index = UnityEngine.Random.Range(0, 3);
+            int upperLimit = m_minutesModels.Length;
+            int index = UnityEngine.Random.Range(0, upperLimit);
             m_minutesModels[index].gameObject.SetActive(true);
             m_hoursModels[index].gameObject.SetActive(true);
         }
