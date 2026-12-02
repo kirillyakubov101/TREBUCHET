@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e945b6f7061d39a4d95d80ca4b98fc11, type: 3}
   m_Name: StaticTimeSource
   m_EditorClassIdentifier: 
-  m_overrideMinutes: 0
-  m_overrideHours: 0
+  m_overrideMinutes: 10
+  m_overrideHours: 1.96

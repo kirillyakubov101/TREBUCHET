@@ -22,7 +22,11 @@ namespace WallClock.Core
 
         private void Awake()
         {
-            m_debugCatcher = GetComponent<DebugCatcher>();
+            if (!TryGetComponent(out m_debugCatcher))
+            {
+                m_debugCatcher = gameObject.AddComponent<DebugCatcher>();
+            }
+
             if (m_timeSource == null)
             {
                 m_timeSource = ScriptableObject.CreateInstance<ComputerTimeSource>();
@@ -49,6 +53,7 @@ namespace WallClock.Core
             instance.InitTimeSource(timeSource: m_timeSource);
             m_cinemachineTarget.AddMember(instance.transform, 1f, c_TargetGroupRadius);
             m_StartPosition.x += m_offsetX;
+            m_debugCatcher.RegisterClock(instance.OnMinutePassHour);
         }
     }
 

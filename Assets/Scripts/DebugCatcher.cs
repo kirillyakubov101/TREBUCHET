@@ -1,22 +1,17 @@
 using UnityEngine;
-using WallClock.Core;
+using UnityEngine.Events;
 namespace WallClock.Debugs
 {
     public class DebugCatcher : MonoBehaviour
     {
-        private void OnEnable()
+        public void RegisterClock(UnityEvent<string> clockEvent)
         {
-            Clock.OnMinutePassHour.AddListener(MessageReceived);
+            clockEvent.AddListener(MessageReceived);
         }
 
-        private void OnDestroy()
+        public void MessageReceived(string clockName)
         {
-            Clock.OnMinutePassHour.RemoveListener(MessageReceived);
-        }
-
-        public void MessageReceived()
-        {
-            Debug.Log("Message Was Received :)");
+            Debug.Log($"{clockName}'s minute hand, has passed the hour hand");
 
         }
     }

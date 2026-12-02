@@ -18,9 +18,12 @@ namespace WallClock.Core
         [SerializeField] private float m_handsDifferenceThreshold = 1f;
 
 
-        public static UnityEvent OnMinutePassHour = new UnityEvent();
-        
+        public UnityEvent<string> OnMinutePassHour = new UnityEvent<string>();
+        public static int s_clockIndex = 1;
 
+        private const string c_clockPrefixName = "Clock ";
+
+        private string m_clockName = "";
         //the way to get the time source
         private TimeSource m_currentTimeSource = null;
 
@@ -50,10 +53,21 @@ namespace WallClock.Core
 
         public void InitTimeSource(TimeSource timeSource)
         {
+            SetName();
             m_currentTimeSource = timeSource;
-            m_currentTimeSource.InitValues();
             InitClock();
             ActivateRandomModelsSet();
+        }
+
+        public void SetName()
+        {
+            m_clockName =  c_clockPrefixName + s_clockIndex++;
+            gameObject.name = m_clockName;
+        }
+
+        public string GetName()
+        {
+            return m_clockName;
         }
 
         private void InitClock()
@@ -88,9 +102,9 @@ namespace WallClock.Core
 
             if(isOverlapping && !m_isOverlappingHands)
             {
-                OnMinutePassHour?.Invoke();
+                OnMinutePassHour?.Invoke(GetName());
             }
-            print(difference);
+
             m_isOverlappingHands = isOverlapping;
         }
     }
