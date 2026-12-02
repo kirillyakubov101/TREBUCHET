@@ -1,5 +1,5 @@
 using UnityEngine;
-using Cinemachine;
+
 using WallClock.Debugs;
 
 namespace WallClock.Core
@@ -8,11 +8,12 @@ namespace WallClock.Core
     {
         [Header("Clock Creation")]
         [SerializeField] private Clock m_ClockPrefab;
+        [SerializeField] private TimeSource m_timeSource;
         [SerializeField] private int m_clockToCreateAtStart = 3;
         [SerializeField] private float m_offsetX;
 
         [Header("Camera-Target")]
-        [SerializeField] private CinemachineTargetGroup m_cinemachineTarget;
+        [SerializeField] private Unity.Cinemachine.CinemachineTargetGroup m_cinemachineTarget;
 
         private Vector3 m_StartPosition = Vector3.zero;
         private const float c_TargetGroupRadius = 10f;
@@ -22,12 +23,15 @@ namespace WallClock.Core
         private void Awake()
         {
             m_debugCatcher = GetComponent<DebugCatcher>();
+            if (m_timeSource == null)
+            {
+                m_timeSource = ScriptableObject.CreateInstance<ComputerTimeSource>();
+            }
         }
 
         private void Start()
         {
             CreateClocks();
-
             m_debugCatcher.enabled = true; //enable the debug catcher to sub to the Clock event
         }
 
@@ -42,6 +46,7 @@ namespace WallClock.Core
         public void CreateAdditionalClock()
         {
             Clock instance = Instantiate(m_ClockPrefab, m_StartPosition, Quaternion.identity);
+            instance.InitTimeSource(timeSource: m_timeSource);
             m_cinemachineTarget.AddMember(instance.transform, 1f, c_TargetGroupRadius);
             m_StartPosition.x += m_offsetX;
         }

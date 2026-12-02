@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -6,12 +6,6 @@ namespace WallClock.Core
 {
     public class Clock : MonoBehaviour
     {
-        [Header("Time Method")]
-        [SerializeField] private TimeSourceMethod m_timeSourceMethod;
-        [SerializeField] private TimeSource m_computerTimeSource;
-        [SerializeField] private TimeSource m_elapsedTimeSource;
-        [SerializeField] private TimeSource m_staticTimeSource;
-
         [Header("Heads")]
         [SerializeField] private GameObject m_MinutesHand;
         [SerializeField] private GameObject m_HoursHand;
@@ -19,6 +13,9 @@ namespace WallClock.Core
         [Header("Hands Models Sets")]
         [SerializeField] private Transform[] m_minutesModels;
         [SerializeField] private Transform[] m_hoursModels;
+
+        [Header("Acceptance")]
+        [SerializeField] private float m_handsDifferenceThreshold = 1f;
 
 
         public static UnityEvent OnMinutePassHour = new UnityEvent();
@@ -35,126 +32,66 @@ namespace WallClock.Core
 
         private float m_minutes;
         private float m_hours;
-        private float m_seconds;
+        private float m_elapsedTime;
+        DateTime now = DateTime.Now;
+        private bool m_clockReady = false;
+        private bool m_isOverlappingHands = false;
 
-        private int randomIndexSet;
-       
-
-        private void Start()
+        private void Update()
         {
-            //InitClock(); //init the clock with the current time | we cache it once to avoid calling DateTime.Now all the time
-            StartCoroutine(ClockMechanism());
-           
-        }
-
-        private IEnumerator ClockMechanism()
-        {
-            yield return InitClock(); //wait for the clock to init its starting values
-   
-            while (true)
-            {
-                if (m_seconds >= 60)
-                {
-                    m_seconds = 0f;
-                    UpdateMinutes();
-                }
-
-                m_seconds += Time.deltaTime;
-                yield return null;
-            }
-        }
-
-        private void UpdateMinutes()
-        {
-            m_minutes++;
-
-            //event fire when minute hand passes the hour
-            if (IsMinPassHour()){ Clock.OnMinutePassHour?.Invoke(); }
-
-            if (m_minutes >= 60)
-            {
-                m_minutes = 0f;
-                UpdateHours();
-            }
-
+            // update minutes
+            if (!m_clockReady) { return; }
+            m_elapsedTime += Time.deltaTime;
+            (m_minutes, m_hours) = m_currentTimeSource.GetTime(m_elapsedTime);
             m_MinutesHand.transform.localRotation = Quaternion.Euler(0f, m_minutes * c_degreesPerMinute, 0f);
-        }
-
-        private void UpdateHours()
-        {
-            m_hours++;
-            if(m_hours >= 12)
-            {
-                m_hours = 0;
-            }
-
             m_HoursHand.transform.localRotation = Quaternion.Euler(0f, m_hours * c_degreesPerHour, 0f);
+            MinPassHour();
         }
 
-        private IEnumerator InitClock()
+        public void InitTimeSource(TimeSource timeSource)
         {
+            m_currentTimeSource = timeSource;
+            m_currentTimeSource.InitValues();
+            InitClock();
             ActivateRandomModelsSet();
-
-            InitTimeSource();
-            InitTimeValues();
-
-            m_MinutesHand.transform.localRotation = Quaternion.Euler(0f, m_minutes * c_degreesPerMinute, 0f);
-            m_HoursHand.transform.localRotation = Quaternion.Euler(0f, m_hours * c_degreesPerHour, 0f);
-
-            yield return null;
         }
 
+        private void InitClock()
+        {
+            InitTimeValues();
+            m_MinutesHand.transform.localRotation = Quaternion.Euler(0f, m_minutes * c_degreesPerMinute, 0f);
+            m_HoursHand.transform.localRotation = Quaternion.Euler(0f, m_hours * c_degreesPerHour, 0f);
+            m_elapsedTime = now.Hour * 3600f + now.Minute * 60f + now.Second + now.Millisecond / 1000f;
+            m_clockReady = true;
+        }
         private void InitTimeValues()
         {
             m_minutes = m_currentTimeSource.Minutes;
             m_hours = m_currentTimeSource.Hours;
-            m_seconds = m_currentTimeSource.Seconds;
         }
 
         //Exercise 4 addition
         private void ActivateRandomModelsSet()
         {
-            randomIndexSet = UnityEngine.Random.Range(0, 3);
-            m_minutesModels[randomIndexSet].gameObject.SetActive(true);
-            m_hoursModels[randomIndexSet].gameObject.SetActive(true);
+            int index = UnityEngine.Random.Range(0, 3);
+            m_minutesModels[index].gameObject.SetActive(true);
+            m_hoursModels[index].gameObject.SetActive(true);
         }
 
-        private enum TimeSourceMethod
+        private void MinPassHour()
         {
-            COMPUTER,
-            ELAPSED,
-            STATIC
-        }
+            float hourHandAngle = Mathf.Repeat(m_HoursHand.transform.localEulerAngles.y,360f);
+            float minuteHandAngle = Mathf.Repeat(m_MinutesHand.transform.localEulerAngles.y,360f);
+            float difference = Mathf.Abs(Mathf.DeltaAngle(hourHandAngle, minuteHandAngle));
 
-        private void InitTimeSource()
-        {
-            switch (m_timeSourceMethod)
+            bool isOverlapping = difference < m_handsDifferenceThreshold;
+
+            if(isOverlapping && !m_isOverlappingHands)
             {
-                case TimeSourceMethod.COMPUTER:
-                    m_currentTimeSource = m_computerTimeSource;
-                    break;
-
-                case TimeSourceMethod.ELAPSED:
-                    m_currentTimeSource = m_elapsedTimeSource;
-                    break;
-
-                case TimeSourceMethod.STATIC:
-                    m_currentTimeSource = m_staticTimeSource;
-                    break;
-
-                default:
-                    break;
+                OnMinutePassHour?.Invoke();
             }
-
-            m_currentTimeSource.InitValues();
-
-        }
-
-        private bool IsMinPassHour()
-        {
-            float hourToMinConvertion = m_hours * 5;
-
-            return m_minutes > hourToMinConvertion;
+            print(difference);
+            m_isOverlappingHands = isOverlapping;
         }
     }
 }
